@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import dev.spiderocta.dto.DoorOrderRequest;
@@ -47,8 +48,8 @@ public class DoorOrderController {
 	}
 
 	@GetMapping("/inventory-report")
-	public ResponseEntity<List<InventoryReport>> getInventoryReport() {
-		List<InventoryReport> report = service.getInventoryReport();
+	public ResponseEntity<List<InventoryReport>> getInventoryReport(@RequestParam(required = false) String doorType) {
+		List<InventoryReport> report = service.getInventoryReport(doorType);
 		return ResponseEntity.ok(report);
 	}
 

@@ -1,5 +1,7 @@
 package dev.spiderocta.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -90,7 +92,7 @@ public class DoorOrderService {
 			inventory.setDoorType(request.getDoorType());
 			inventory.setItemName(request.getItemName());
 			inventory.setCategory(determineCategory(request.getItemName()));
-			inventory.setQuantityAvailable(0);
+			inventory.setQuantityAvailable(0); 
 		} else {
 			inventory = existingInventory.get(0); 
 		}
@@ -99,9 +101,16 @@ public class DoorOrderService {
 		inventoryRepository.save(inventory);
 	}
 
-	public List<InventoryReport> getInventoryReport() {
-		return inventoryRepository.findAll().stream().map(inv -> new InventoryReport(inv.getDoorType(),
-				inv.getItemName(), inv.getCategory(), inv.getQuantityAvailable())).collect(Collectors.toList());
+	public List<InventoryReport> getInventoryReport(String doorType) {
+		List<Inventory> inventoryList = (doorType != null && !doorType.isEmpty())
+				? inventoryRepository.findByDoorType(doorType)
+				: inventoryRepository.findAll();
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h:mm a zzz 'on' MMMM dd, yyyy");
+		String generatedAt = LocalDateTime.now().format(formatter);
+
+		return inventoryList.stream().map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(),
+				inv.getCategory(), inv.getQuantityAvailable(), generatedAt)).collect(Collectors.toList());
 	}
 
 	private String determineCategory(String itemName) {
@@ -109,7 +118,7 @@ public class DoorOrderService {
 				|| itemName.equalsIgnoreCase("Stainless Steel")) {
 			return "Material";
 		}
-		return "Accessory"; // default for handles, rails, closers .. as toldy by kafafy
+		return "Accessory"; //default for handles, rails, closers .. as described by kafafy
 	}
 
 	private void deductInventory(Map<String, Inventory> inventoryMap, String doorType, int quantityNeeded,

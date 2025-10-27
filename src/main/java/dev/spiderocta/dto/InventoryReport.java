@@ -5,12 +5,15 @@ public class InventoryReport {
 	private String itemName;
 	private String category;
 	private Integer quantityAvailable;
+	private String generatedAt;
 
-	public InventoryReport(String doorType, String itemName, String category, Integer quantityAvailable) {
+	public InventoryReport(String doorType, String itemName, String category, Integer quantityAvailable,
+			String generatedAt) {
 		this.doorType = doorType;
 		this.itemName = itemName;
 		this.category = category;
 		this.quantityAvailable = quantityAvailable;
+		this.generatedAt = generatedAt;
 	}
 
 	public String getDoorType() {
@@ -43,5 +46,13 @@ public class InventoryReport {
 
 	public void setQuantityAvailable(Integer quantityAvailable) {
 		this.quantityAvailable = quantityAvailable;
+	}
+
+	public String getGeneratedAt() {
+		return generatedAt;
+	}
+
+	public void setGeneratedAt(String generatedAt) {
+		this.generatedAt = generatedAt;
 	}
 }

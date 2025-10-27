@@ -9,5 +9,7 @@ import dev.spiderocta.entity.Inventory;
 
 @Repository
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
-    List<Inventory> findByDoorTypeAndItemName(String doorType, String itemName);
+	List<Inventory> findByDoorTypeAndItemName(String doorType, String itemName);
+
+	List<Inventory> findByDoorType(String doorType);
 }
