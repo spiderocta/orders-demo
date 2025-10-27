@@ -1,6 +1,7 @@
 package dev.spiderocta.service;
 
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -92,9 +93,9 @@ public class DoorOrderService {
 			inventory.setDoorType(request.getDoorType());
 			inventory.setItemName(request.getItemName());
 			inventory.setCategory(determineCategory(request.getItemName()));
-			inventory.setQuantityAvailable(0); 
+			inventory.setQuantityAvailable(0);
 		} else {
-			inventory = existingInventory.get(0); 
+			inventory = existingInventory.get(0);
 		}
 
 		inventory.setQuantityAvailable(inventory.getQuantityAvailable() + request.getQuantityToAdd());
@@ -107,7 +108,7 @@ public class DoorOrderService {
 				: inventoryRepository.findAll();
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h:mm a zzz 'on' MMMM dd, yyyy");
-		String generatedAt = LocalDateTime.now().format(formatter);
+		String generatedAt = ZonedDateTime.now(ZoneId.of("Asia/Riyadh")).format(formatter); 
 
 		return inventoryList.stream().map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(),
 				inv.getCategory(), inv.getQuantityAvailable(), generatedAt)).collect(Collectors.toList());
@@ -118,7 +119,7 @@ public class DoorOrderService {
 				|| itemName.equalsIgnoreCase("Stainless Steel")) {
 			return "Material";
 		}
-		return "Accessory"; //default for handles, rails, closers .. as described by kafafy
+		return "Accessory"; //default for handles, rails, closers .. as discussed with kafafy
 	}
 
 	private void deductInventory(Map<String, Inventory> inventoryMap, String doorType, int quantityNeeded,

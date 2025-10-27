@@ -50,9 +50,9 @@ public class InventoryReport {
 
 	public String getGeneratedAt() {
 		return generatedAt;
-	}
+	} // Getter for generatedAt
 
 	public void setGeneratedAt(String generatedAt) {
 		this.generatedAt = generatedAt;
-	}
+	} // Setter for generatedAt
 }
