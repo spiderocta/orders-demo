@@ -1,0 +1,17 @@
+INSERT INTO inventory (item_name, category, quantity_available, door_type) VALUES
+('PVC', 'Material', 100, 'Hinged'),
+('Stainless Steel', 'Material', 50, 'Hinged'),
+('PPG Sheet', 'Material', 200, 'Hinged'),
+('Internal Handle', 'Accessory', 150, 'Hinged'),
+('External Handle', 'Accessory', 150, 'Hinged'),
+('PVC', 'Material', 100, 'Sliding'),
+('PPG Sheet', 'Material', 200, 'Sliding'),
+('Internal Handle', 'Accessory', 150, 'Sliding'),
+('External Handle', 'Accessory', 150, 'Sliding'),
+('L15056', 'Accessory', 100, 'Sliding'),
+('PVC', 'Material', 100, 'Swing'),
+('PPG Sheet', 'Material', 200, 'Swing'),
+('Lock and Cylinder', 'Accessory', 100, 'Swing'),
+('PVC', 'Material', 100, 'Service'),
+('PPG Sheet', 'Material', 200, 'Service'),
+('Closer', 'Accessory', 100, 'Service');
