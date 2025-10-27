@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import dev.spiderocta.dto.DoorOrderRequest;
+import dev.spiderocta.dto.RestockRequest;
 import dev.spiderocta.entity.DoorOrder;
 import dev.spiderocta.entity.Inventory;
 import dev.spiderocta.repository.DoorOrderRepository;
@@ -50,7 +51,7 @@ public class DoorOrderService {
                 inv -> inv.getDoorType() + "_" + inv.getItemName(),
                 inv -> inv
             ));
-        
+
         // deduct from inventory
         deductInventory(inventoryMap, doorType, totalQuantityNeeded, request.getFrameType(), "frame type");
         deductInventory(inventoryMap, doorType, totalQuantityNeeded, "PPG Sheet", "PPG sheet");
@@ -72,6 +73,39 @@ public class DoorOrderService {
         inventoryRepository.saveAll(inventoryMap.values());
 
         return doorOrderRepository.save(order);
+    }
+
+    @Transactional
+    public void restockInventory(RestockRequest request) {
+        if (request.getDoorType() == null || request.getItemName() == null || request.getQuantityToAdd() == null) {
+            throw new IllegalArgumentException("Door type, item name, and quantity to add are required");
+        }
+
+        String key = request.getDoorType() + "_" + request.getItemName();
+        List<Inventory> existingInventory = inventoryRepository.findByDoorTypeAndItemName(
+            request.getDoorType(), request.getItemName()
+        );
+
+        Inventory inventory;
+        if (existingInventory.isEmpty()) {
+            inventory = new Inventory();
+            inventory.setDoorType(request.getDoorType());
+            inventory.setItemName(request.getItemName());
+            inventory.setCategory(determineCategory(request.getItemName()));
+            inventory.setQuantityAvailable(0); 
+        } else {
+            inventory = existingInventory.get(0); 
+        }
+
+        inventory.setQuantityAvailable(inventory.getQuantityAvailable() + request.getQuantityToAdd());
+        inventoryRepository.save(inventory);
+    }
+
+    private String determineCategory(String itemName) {
+        if (itemName.equalsIgnoreCase("PPG Sheet") || itemName.equalsIgnoreCase("PVC") || itemName.equalsIgnoreCase("Stainless Steel")) {
+            return "Material";
+        }
+        return "Accessory"; 
     }
 
     private void deductInventory(Map<String, Inventory> inventoryMap, String doorType, int quantityNeeded, String itemName, String itemType) {

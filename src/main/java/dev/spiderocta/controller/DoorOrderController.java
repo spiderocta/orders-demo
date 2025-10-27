@@ -1,5 +1,6 @@
 package dev.spiderocta.controller;
 
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.spiderocta.dto.DoorOrderRequest;
 import dev.spiderocta.dto.DoorOrderResponse;
+import dev.spiderocta.dto.RestockRequest;
 import dev.spiderocta.entity.DoorOrder;
 import dev.spiderocta.service.DoorOrderService;
 import jakarta.validation.Valid;
@@ -30,6 +32,16 @@ public class DoorOrderController {
             DoorOrder order = service.createOrder(request);
             return ResponseEntity.ok(new DoorOrderResponse(order));
         } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/restock")
+    public ResponseEntity<?> restockInventory(@Valid @RequestBody RestockRequest request) {
+        try {
+            service.restockInventory(request);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
