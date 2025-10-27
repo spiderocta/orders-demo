@@ -10,7 +10,8 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import dev.spiderocta.dto.DoorOrderRequest;
 import dev.spiderocta.dto.InventoryReport;
 import dev.spiderocta.dto.RestockRequest;
@@ -50,11 +51,11 @@ public class DoorOrderService {
 		int totalQuantityNeeded = request.getQuantity() * request.getBladesCount();
 		String doorType = request.getType();
 
-		//load inventory into a map
+		// load inventory into a map
 		Map<String, Inventory> inventoryMap = inventoryRepository.findAll().stream()
 				.collect(Collectors.toMap(inv -> inv.getDoorType() + "_" + inv.getItemName(), inv -> inv));
 
-		//deduct from inventory
+		// deduct from inventory
 		deductInventory(inventoryMap, doorType, totalQuantityNeeded, request.getFrameType(), "frame type");
 		deductInventory(inventoryMap, doorType, totalQuantityNeeded, "PPG Sheet", "PPG sheet");
 
@@ -102,15 +103,15 @@ public class DoorOrderService {
 		inventoryRepository.save(inventory);
 	}
 
-	public List<InventoryReport> getInventoryReport(String doorType) {
-		List<Inventory> inventoryList = (doorType != null && !doorType.isEmpty())
-				? inventoryRepository.findByDoorType(doorType)
-				: inventoryRepository.findAll();
+	public List<InventoryReport> getInventoryReport(String doorType, Pageable pageable) {
+		Page<Inventory> inventoryPage = (doorType != null && !doorType.isEmpty())
+				? inventoryRepository.findByDoorType(doorType, pageable)
+				: inventoryRepository.findAll(pageable);
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h:mm a zzz 'on' MMMM dd, yyyy");
-		String generatedAt = ZonedDateTime.now(ZoneId.of("Asia/Riyadh")).format(formatter); 
+		String generatedAt = ZonedDateTime.now(ZoneId.of("Asia/Riyadh")).format(formatter);
 
-		return inventoryList.stream().map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(),
+		return inventoryPage.getContent().stream().map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(),
 				inv.getCategory(), inv.getQuantityAvailable(), generatedAt)).collect(Collectors.toList());
 	}
 
@@ -119,7 +120,7 @@ public class DoorOrderService {
 				|| itemName.equalsIgnoreCase("Stainless Steel")) {
 			return "Material";
 		}
-		return "Accessory"; //default for handles, rails, closers .. as discussed with kafafy
+		return "Accessory"; // default for handles, rails, closers .. as discussed with kafafy
 	}
 
 	private void deductInventory(Map<String, Inventory> inventoryMap, String doorType, int quantityNeeded,

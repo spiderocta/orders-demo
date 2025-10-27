@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,10 +50,14 @@ public class DoorOrderController {
 	}
 
 	@GetMapping("/inventory-report")
-	public ResponseEntity<List<InventoryReport>> getInventoryReport(@RequestParam(required = false) String doorType) {
-		List<InventoryReport> report = service.getInventoryReport(doorType);
-		return ResponseEntity.ok(report);
-	}
+    public ResponseEntity<List<InventoryReport>> getInventoryReport(
+            @RequestParam(required = false) String doorType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        List<InventoryReport> report = service.getInventoryReport(doorType, pageable);
+        return ResponseEntity.ok(report);
+    }
 
 	@GetMapping
 	public ResponseEntity<List<DoorOrderResponse>> getAllOrders() {
