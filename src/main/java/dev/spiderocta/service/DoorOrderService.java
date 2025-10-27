@@ -28,6 +28,9 @@ public class DoorOrderService {
 	@Autowired
 	private InventoryRepository inventoryRepository;
 
+	// low stock threshold
+	private static final int LOW_STOCK_THRESHOLD = 50;
+
 	@Transactional
 	public DoorOrder createOrder(DoorOrderRequest request) {
 		DoorOrder order = new DoorOrder();
@@ -111,8 +114,13 @@ public class DoorOrderService {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h:mm a zzz 'on' MMMM dd, yyyy");
 		String generatedAt = ZonedDateTime.now(ZoneId.of("Asia/Riyadh")).format(formatter);
 
-		return inventoryPage.getContent().stream().map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(),
-				inv.getCategory(), inv.getQuantityAvailable(), generatedAt)).collect(Collectors.toList());
+		return inventoryPage.getContent().stream()
+				.map(inv -> new InventoryReport(inv.getDoorType(), inv.getItemName(), inv.getCategory(),
+						inv.getQuantityAvailable(), generatedAt, inv.getQuantityAvailable() < LOW_STOCK_THRESHOLD // Set
+																													// low
+																													// stock
+																													// alert
+				)).collect(Collectors.toList());
 	}
 
 	private String determineCategory(String itemName) {

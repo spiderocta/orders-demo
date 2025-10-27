@@ -6,14 +6,16 @@ public class InventoryReport {
 	private String category;
 	private Integer quantityAvailable;
 	private String generatedAt;
+	private boolean lowStockAlert;
 
 	public InventoryReport(String doorType, String itemName, String category, Integer quantityAvailable,
-			String generatedAt) {
+			String generatedAt, boolean lowStockAlert) {
 		this.doorType = doorType;
 		this.itemName = itemName;
 		this.category = category;
 		this.quantityAvailable = quantityAvailable;
 		this.generatedAt = generatedAt;
+		this.lowStockAlert = lowStockAlert;
 	}
 
 	public String getDoorType() {
@@ -50,9 +52,17 @@ public class InventoryReport {
 
 	public String getGeneratedAt() {
 		return generatedAt;
-	} // Getter for generatedAt
+	}
 
 	public void setGeneratedAt(String generatedAt) {
 		this.generatedAt = generatedAt;
-	} // Setter for generatedAt
+	}
+
+	public boolean isLowStockAlert() {
+		return lowStockAlert;
+	} // Use isLowStockAlert for boolean
+
+	public void setLowStockAlert(boolean lowStockAlert) {
+		this.lowStockAlert = lowStockAlert;
+	}
 }
