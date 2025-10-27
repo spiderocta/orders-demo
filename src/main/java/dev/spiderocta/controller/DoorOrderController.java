@@ -1,6 +1,5 @@
 package dev.spiderocta.controller;
 
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.spiderocta.dto.DoorOrderRequest;
 import dev.spiderocta.dto.DoorOrderResponse;
+import dev.spiderocta.dto.InventoryReport;
 import dev.spiderocta.dto.RestockRequest;
 import dev.spiderocta.entity.DoorOrder;
 import dev.spiderocta.service.DoorOrderService;
@@ -23,42 +23,48 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/orders")
 public class DoorOrderController {
-    @Autowired
-    private DoorOrderService service;
+	@Autowired
+	private DoorOrderService service;
 
-    @PostMapping
-    public ResponseEntity<?> createOrder(@Valid @RequestBody DoorOrderRequest request) {
-        try {
-            DoorOrder order = service.createOrder(request);
-            return ResponseEntity.ok(new DoorOrderResponse(order));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
+	@PostMapping
+	public ResponseEntity<?> createOrder(@Valid @RequestBody DoorOrderRequest request) {
+		try {
+			DoorOrder order = service.createOrder(request);
+			return ResponseEntity.ok(new DoorOrderResponse(order));
+		} catch (IllegalStateException e) {
+			return ResponseEntity.badRequest().body(e.getMessage());
+		}
+	}
 
-    @PostMapping("/restock")
-    public ResponseEntity<?> restockInventory(@Valid @RequestBody RestockRequest request) {
-        try {
-            service.restockInventory(request);
-            return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
+	@PostMapping("/restock")
+	public ResponseEntity<?> restockInventory(@Valid @RequestBody RestockRequest request) {
+		try {
+			service.restockInventory(request);
+			return ResponseEntity.ok().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().body(e.getMessage());
+		}
+	}
 
-    @GetMapping
-    public ResponseEntity<List<DoorOrderResponse>> getAllOrders() {
-        List<DoorOrder> orders = service.getAllOrders();
-        List<DoorOrderResponse> responses = orders.stream().map(DoorOrderResponse::new).collect(Collectors.toList());
-        return ResponseEntity.ok(responses);
-    }
+	@GetMapping("/inventory-report")
+	public ResponseEntity<List<InventoryReport>> getInventoryReport() {
+		List<InventoryReport> report = service.getInventoryReport();
+		return ResponseEntity.ok(report);
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<DoorOrderResponse> getOrderById(@PathVariable Long id) {
-        DoorOrder order = service.getOrderById(id);
-        if (order == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(new DoorOrderResponse(order));
-    }
+	@GetMapping
+	public ResponseEntity<List<DoorOrderResponse>> getAllOrders() {
+		List<DoorOrder> orders = service.getAllOrders();
+		List<DoorOrderResponse> responses = orders.stream().map(DoorOrderResponse::new).collect(Collectors.toList());
+		return ResponseEntity.ok(responses);
+	}
+
+	@GetMapping("/{id}")
+	public ResponseEntity<DoorOrderResponse> getOrderById(@PathVariable Long id) {
+		DoorOrder order = service.getOrderById(id);
+		if (order == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(new DoorOrderResponse(order));
+	}
 }
